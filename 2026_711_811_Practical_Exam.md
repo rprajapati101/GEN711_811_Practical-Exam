@@ -55,37 +55,48 @@ ls -lh WELMw0518231_S614_L002_R*.fastq.gz
 -rw-r--r--. 1 rap1039 domain users 8.0M May  1 16:00 WELMw0518231_S614_L002_R2_001.fastq.gz
 
 8. For each fastq, how many quality score lines contain the `@` symbol? To answer this, use one line of piped bash commands for each fastq, and the output should be a single number per file. (2 points)
-
-
+zcat WELMw0518231_S614_L002_R1_001.fastq.gz | grep -c '^@'
+170812
+zcat WELMw0518231_S614_L002_R2_001.fastq.gz | grep -c '^@'
+170812
 
 9. How many reads in `WELMw0518231_S614_L002_R1_001.fastq.gz` have **1 or more uncalled bases (`N`)** in the sequence? Count WITHOUT making a new file. (4 points)
 Hint: grep, less, and cat all have versions that work on compressed files: zgrep, zless, and zcat
 Hint: Do quality score lines contain 'N's?
-
+zgrep -c '^[ACGTN]*N[ACGTN]*$' WELMw0518231_S614_L002_R1_001.fastq.gz
+145
 
 
 10. Make a single **fasta** file from the two **fastqs** using only the reads identified in question 9 (reads containing at least one `N`) and their respective info lines. Name the new file `badreads.fasta` in the `untrimmed_fastq` directory. (4 points)
 
 Hint: remember the difference between FASTA and FASTQ when making the new file
-
+zcat WELMw0518231_S614_L002_R1_001.fastq.gz | grep -A 1 '^@' | grep -B 1 'N' | grep -v '^--$' >> badreads.fasta 
 
 
 
 11. Activate the conda `genomics` environment that contains `fastqc` and confirm where `fastqc` is installed. Paste the command and its output below. (2 points)
-
+conda activate genomics
+which fastqc
+/home/share/anaconda/envs/genomics/bin/fastqc
 
 
 12. Run `fastqc` on `WELMw0518231_S614_L002_R1_001.fastq.gz`. Then, create a `results/fastqc_untrimmed_reads` directory and move both the `.zip` and `.html` output files into it — all without leaving your `untrimmed_fastq` directory. Paste all commands used. (4 points)
-
+fastqc WELMw0518231_S614_L002_R1_001.fastq.gz
+mkdir -p ../../results/fastqc_untrimmed_reads
+mv WELMw0518231_S614_L002_R1_001_fastqc.zip ../../results/fastqc_untrimmed_reads/
+mv WELMw0518231_S614_L002_R1_001_fastqc.html ../../results/fastqc_untrimmed_reads/
 
 
 13. Without changing directories, what is the **100th line** of the file `WELMw0518231_S614_L002_R1_001.trim.fastq.gz` in your `untrimmed_fastq` directory? (2 points)
 Hint: grep, less, and cat all have versions that work on compressed files: zgrep, zless, and zcat
-
+zcat WELMw0518231_S614_L002_R1_001.fastq.gz | head -100 | tail -1
+FFFFFFFFFFF:FFFFFFFFFFFFFFFFFFFFFFFF::FF:FFFFFFFFFFFFFFFFFF:FFFFF:FFFFFF,FFF:FFFFFFFFFFFFFFFFFFFFFFF::FFFF:FFFFFFFFFFFFFFF:F,FFFFFFFFFFFFFFF:FFFF:FFFFFFFF:F:F::FF,,F:FFFFFFFFFFFFFFF,FFF,F::,F:FFFFF,FFFFFF,FFF,F,F:F,FF,FFF,,,,FF,,FF,,,,
 
 
 14. Run `md5sum` on `WELMw0518231_S614_L002_R1_001.fastq.gz`. Then run it again, redirecting the output to a new file called `my_md5sums.txt`. Next, run `md5sum` on `WELMw0518231_S614_L002_R2_001.fastq.gz` and **append** it to `my_md5sums.txt`. Finally, append your name to the end of `my_md5sums.txt`. Paste all commands used. (4 points)
-
+md5sum WELMw0518231_S614_L002_R1_001.fastq.gz
+md5sum WELMw0518231_S614_L002_R1_001.fastq.gz > my_md5sums.txt
+echo "Ram Prajapati" >> my_md5sums.txt
 
 
 15. Push all of the new files that you created to your github repo using vscode's github side bar. (4 points)
